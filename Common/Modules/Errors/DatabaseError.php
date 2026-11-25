@@ -39,7 +39,9 @@ class DatabaseError extends GenericError
 {
 	public const ERROR_DB_CONNECTION_PROBLEM = 2;
 	public const ERROR_DATABASE_ACCESS_NOT_SUPPORTED = 3;
+	public const ERROR_CATALOG_TABLE_NOT_FOUND = 200;
 
 	public const MSG_ERROR_DB_CONNECTION_PROBLEM = 'Problem with connection to database.';
 	public const MSG_ERROR_DATABASE_ACCESS_NOT_SUPPORTED = 'Database access is not supported by this API instance.';
+	public const MSG_ERROR_CATALOG_TABLE_NOT_FOUND = 'A required Catalog table is unavailable.';
 }
