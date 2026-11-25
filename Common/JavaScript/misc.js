@@ -684,7 +684,8 @@ var OAuth2Scopes = [
 	'actions',
 	'oauth2',
 	'basic',
-	'software'
+	'software',
+	'tags'
 ];
 var set_scopes = function(field_id) {
 	document.getElementById(field_id).value = OAuth2Scopes.join(' ');
