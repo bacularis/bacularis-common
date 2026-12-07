@@ -44,6 +44,11 @@ class Miscellaneous extends TModule
 	public const RPATH_PATTERN = '/^b2\d+$/';
 
 	/**
+	 * Numeric representation of the Backup job type ('B').
+	 */
+	public const BACKUP_JOB_TYPE_NUM = '66';
+
+	/**
 	 * Sort order types.
 	 */
 	public const ORDER_ASC = 'asc';
