@@ -36,6 +36,7 @@ const oBacularisPortletData = {
 			},
 			started: false,
 			loading: false,
+			failed: false,
 			timer: null,
 			show_loader: function(show) {
 				const func = oBacularisPortletData.get_func(this.funcs.loader);
@@ -72,9 +73,6 @@ const oBacularisPortletData = {
 				}
 			},
 			clear_error: function() {
-				if (oBacularisPortletData.get_func(this.funcs.error)) {
-					return;
-				}
 				const error = this.ids.error ? document.getElementById(this.ids.error) : null;
 				if (error) {
 					error.textContent = '';
@@ -106,6 +104,7 @@ const oBacularisPortletData = {
 				}
 				this.started = true;
 				this.loading = true;
+				this.failed = false;
 				root.setAttribute('aria-busy', 'true');
 				this.clear_error();
 				this.show_loader(true);
@@ -125,6 +124,10 @@ const oBacularisPortletData = {
 				this.show_loader(false);
 			},
 			fail: function() {
+				if (this.failed) {
+					return;
+				}
+				this.failed = true;
 				try {
 					this.show_error();
 				} finally {
@@ -177,3 +180,5 @@ const oBacularisPortletData = {
 		}
 	}
 };
+
+window.oBacularisPortletData = oBacularisPortletData;
