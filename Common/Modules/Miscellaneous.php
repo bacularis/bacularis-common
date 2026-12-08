@@ -412,6 +412,27 @@ class Miscellaneous extends TModule
 		return key_exists($job_type, $this->job_types);
 	}
 
+	/**
+	 * Parse a string containing allowed single-byte characters.
+	 *
+	 * @param mixed $value input value
+	 * @param array $allowed_chars allowed characters
+	 * @return null|array unique characters or null on invalid input
+	 */
+	public function parseCharacterList($value, array $allowed_chars): ?array
+	{
+		if (!is_string($value) || $value === '') {
+			return null;
+		}
+		$chars = str_split($value);
+		foreach ($chars as $char) {
+			if (!in_array($char, $allowed_chars, true)) {
+				return null;
+			}
+		}
+		return array_values(array_unique($chars));
+	}
+
 	public function isValidName($name)
 	{
 		return (is_string($name) && preg_match('/^[\w:\.\-\s]{1,127}$/', $name) === 1);
