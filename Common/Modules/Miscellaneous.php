@@ -626,7 +626,7 @@ class Miscellaneous extends TModule
 
 	public function isValidInteger($num)
 	{
-		return (preg_match('/^\d+$/', $num) === 1);
+		return (preg_match('/^\d+$/D', $num) === 1);
 	}
 
 	public function isValidBoolean($val)
