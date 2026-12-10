@@ -433,6 +433,33 @@ class Miscellaneous extends TModule
 		return array_values(array_unique($chars));
 	}
 
+	/**
+	 * Parse a comma-separated list of positive integer identifiers.
+	 *
+	 * @param mixed $value input value
+	 * @return null|array unique identifiers or null on invalid input
+	 */
+	public function parsePositiveIntegerList($value): ?array
+	{
+		if (!is_string($value) || $value === '') {
+			return null;
+		}
+		$numbers = [];
+		$max = (string) PHP_INT_MAX;
+		foreach (explode(',', $value) as $item) {
+			if (!$this->isValidInteger($item)) {
+				return null;
+			}
+			$number = ltrim($item, '0');
+			if ($number === '' || strlen($number) > strlen($max) ||
+				(strlen($number) === strlen($max) && strcmp($number, $max) > 0)) {
+				return null;
+			}
+			$numbers[] = (int) $number;
+		}
+		return array_values(array_unique($numbers));
+	}
+
 	public function isValidName($name)
 	{
 		return (is_string($name) && preg_match('/^[\w:\.\-\s]{1,127}$/', $name) === 1);
