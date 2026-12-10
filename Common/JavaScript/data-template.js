@@ -36,6 +36,9 @@ const oBacularisPortletData = {
 			},
 			started: false,
 			loading: false,
+			loading_auto: false,
+			auto_refresh_paused: false,
+			auto_refresh_skipped: false,
 			reload_pending: false,
 			failed: false,
 			timer: null,
@@ -55,6 +58,10 @@ const oBacularisPortletData = {
 				}
 			},
 			show_error: function(message) {
+				if (this.loading_auto && this.auto_refresh_paused) {
+					this.auto_refresh_skipped = true;
+					return;
+				}
 				const text = message || config.errorText;
 				const func = oBacularisPortletData.get_func(this.funcs.error);
 				if (func) {
@@ -89,7 +96,9 @@ const oBacularisPortletData = {
 						this.remove();
 						return;
 					}
-					this.load(false);
+					if (!this.auto_refresh_paused) {
+						this.load(false, true);
+					}
 				}, config.interval * 1000);
 			},
 			remove: function() {
@@ -99,12 +108,13 @@ const oBacularisPortletData = {
 				}
 				document.removeEventListener(oBacularisPortletData.eventName, handler);
 			},
-			load: function(initial) {
+			load: function(initial, automatic) {
 				if ((initial && this.started) || this.loading || !root.isConnected || !$(root).is(':visible')) {
 					return;
 				}
 				this.started = true;
 				this.loading = true;
+				this.loading_auto = Boolean(automatic);
 				this.failed = false;
 				root.setAttribute('aria-busy', 'true');
 				this.clear_error();
@@ -128,6 +138,7 @@ const oBacularisPortletData = {
 					return;
 				}
 				this.loading = false;
+				this.loading_auto = false;
 				root.setAttribute('aria-busy', 'false');
 				this.show_loader(false);
 				if (this.reload_pending) {
@@ -175,6 +186,36 @@ const oBacularisPortletData = {
 		if (root && root.bacularisPortletData) {
 			root.bacularisPortletData.load_after_current();
 		}
+	},
+	pause_auto_refresh: function(id, paused) {
+		const root = document.getElementById(id);
+		if (root && root.bacularisPortletData) {
+			root.bacularisPortletData.auto_refresh_paused = Boolean(paused);
+		}
+	},
+	defer_auto_refresh: function(id) {
+		const root = document.getElementById(id);
+		if (root && root.bacularisPortletData) {
+			root.bacularisPortletData.auto_refresh_skipped = true;
+		}
+	},
+	resume_auto_refresh: function(id, reload) {
+		const root = document.getElementById(id);
+		if (!root || !root.bacularisPortletData) {
+			return;
+		}
+		const instance = root.bacularisPortletData;
+		instance.auto_refresh_paused = false;
+		if (instance.auto_refresh_skipped) {
+			instance.auto_refresh_skipped = false;
+			if (reload !== false) {
+				instance.load_after_current();
+			}
+		}
+	},
+	is_auto_refresh: function(id) {
+		const root = document.getElementById(id);
+		return Boolean(root && root.bacularisPortletData && root.bacularisPortletData.loading_auto);
 	},
 
 	complete: function(id) {
