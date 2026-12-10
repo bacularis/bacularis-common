@@ -445,19 +445,51 @@ class Miscellaneous extends TModule
 			return null;
 		}
 		$numbers = [];
-		$max = (string) PHP_INT_MAX;
 		foreach (explode(',', $value) as $item) {
-			if (!$this->isValidInteger($item)) {
+			$number = $this->parseNonNegativeInteger($item);
+			if ($number === null || $number === 0) {
 				return null;
 			}
-			$number = ltrim($item, '0');
-			if ($number === '' || strlen($number) > strlen($max) ||
-				(strlen($number) === strlen($max) && strcmp($number, $max) > 0)) {
-				return null;
-			}
-			$numbers[] = (int) $number;
+			$numbers[] = $number;
 		}
 		return array_values(array_unique($numbers));
+	}
+
+	/**
+	 * Parse a nonnegative decimal integer without coercion or overflow.
+	 *
+	 * @param mixed $value integer or decimal string
+	 * @return null|int parsed value or null
+	 */
+	public function parseNonNegativeInteger($value): ?int
+	{
+		if (is_int($value)) {
+			return $value >= 0 ? $value : null;
+		}
+		if (!is_string($value) || !$this->isValidInteger($value)) {
+			return null;
+		}
+		$digits = ltrim($value, '0');
+		if ($digits === '') {
+			return 0;
+		}
+		$max = (string) PHP_INT_MAX;
+		if (strlen($digits) > strlen($max) ||
+			(strlen($digits) === strlen($max) && strcmp($digits, $max) > 0)) {
+			return null;
+		}
+		return (int) $digits;
+	}
+
+	/**
+	 * Check a comment passed as a quoted Bconsole argument.
+	 *
+	 * @param mixed $comment comment to check
+	 * @return bool true for the existing API character and length limits
+	 */
+	public function isValidComment($comment): bool
+	{
+		return $this->isValidName($comment) && preg_match('/[\x00-\x1F\x7F]/', $comment) === 0;
 	}
 
 	public function isValidName($name)
