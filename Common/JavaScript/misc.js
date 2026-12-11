@@ -727,6 +727,9 @@ function set_url_fragment(fragment) {
 
 function set_action_by_url_fragment() {
 	const fragment = get_url_fragment();
+	if (!fragment) {
+		return;
+	}
 	// for HTML elements (buttons, anchors...)
 	let btn_el = $('#btn_' + fragment);
 	if (btn_el.length == 0) {
