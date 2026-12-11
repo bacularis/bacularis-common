@@ -118,7 +118,8 @@ class RestoreVerificationMetadata
 			return null;
 		}
 		$source_jobid = $misc->parseNonNegativeInteger($jobid);
-		if ($source_jobid === null || $source_jobid === 0 || !$misc->isValidName($test_name) ||
+		if ($source_jobid === null || $source_jobid === 0 || (string) $source_jobid !== $jobid ||
+			!$misc->isValidName($test_name) ||
 			($source_name !== null && (!$misc->isValidName($source_name) ||
 				strpos($source_name . ' ', ' JobId: ') !== false || strpos($source_name . ' ', ' Test Name: ') !== false))) {
 			return null;
