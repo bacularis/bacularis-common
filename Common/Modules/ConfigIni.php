@@ -72,6 +72,24 @@ class ConfigIni extends CommonModule implements IConfigFormat
 	}
 
 	/**
+	 * Read config data without treating read or parse errors as empty config.
+	 *
+	 * @param string $source config file path
+	 * @return array|null parsed config or null on error
+	 */
+	public function readStrict(string $source): ?array
+	{
+		if (!is_file($source)) {
+			return null;
+		}
+		$content = @file_get_contents($source);
+		if (!is_string($content)) {
+			return null;
+		}
+		return $this->parseConfigStrict($content);
+	}
+
+	/**
 	 * Parse configuration file data.
 	 *
 	 * @param mixed $content raw configuration text
@@ -79,11 +97,23 @@ class ConfigIni extends CommonModule implements IConfigFormat
 	 */
 	protected function parseConfig(string $content): array
 	{
-		$config = parse_ini_string($content, true, INI_SCANNER_RAW);
+		$config = $this->parseConfigStrict($content);
 		if (!is_array($config)) {
 			$config = [];
 		}
 		return $config;
+	}
+
+	/**
+	 * Parse INI data while preserving a parse failure.
+	 *
+	 * @param string $content raw configuration text
+	 * @return array|null parsed config or null on error
+	 */
+	private function parseConfigStrict(string $content): ?array
+	{
+		$config = @parse_ini_string($content, true, INI_SCANNER_RAW);
+		return is_array($config) ? $config : null;
 	}
 
 	/**
