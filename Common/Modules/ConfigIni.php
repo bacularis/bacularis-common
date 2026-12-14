@@ -75,7 +75,7 @@ class ConfigIni extends CommonModule implements IConfigFormat
 	 * Read config data without treating read or parse errors as empty config.
 	 *
 	 * @param string $source config file path
-	 * @return array|null parsed config or null on error
+	 * @return null|array parsed config or null on error
 	 */
 	public function readStrict(string $source): ?array
 	{
@@ -108,7 +108,7 @@ class ConfigIni extends CommonModule implements IConfigFormat
 	 * Parse INI data while preserving a parse failure.
 	 *
 	 * @param string $content raw configuration text
-	 * @return array|null parsed config or null on error
+	 * @return null|array parsed config or null on error
 	 */
 	private function parseConfigStrict(string $content): ?array
 	{
