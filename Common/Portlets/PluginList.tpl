@@ -81,7 +81,7 @@ var oPluginListSettings = {
 	actions: [
 		{
 			action: 'remove',
-			label: '<%[ Remove ]%>',
+			label: <%=BTranslate::js('Remove')%>,
 			value: 'name',
 			callback: <%=$this->RemovePluginSettingsAction->ActiveControl->Javascript%>
 		}
@@ -205,7 +205,7 @@ var oPluginListSettings = {
 							btn_edit.type = 'button';
 							const i_edit = document.createElement('I');
 							i_edit.className = 'fa fa-edit';
-							const label_edit = document.createTextNode(' <%[ Edit ]%>');
+							const label_edit = document.createTextNode(' ' + <%=BTranslate::js('Edit')%>);
 							btn_edit.appendChild(i_edit);
 							btn_edit.appendChild(document.createTextNode('\u00A0'));
 							btn_edit.style.marginRight = '8px';
@@ -221,7 +221,7 @@ var oPluginListSettings = {
 							span.classList.add('w3-show-inline-block', 'w3-padding');
 							span.style.width = '280px';
 
-							const label = document.createTextNode(' <%[ Plugin not installed ]%>');
+							const label = document.createTextNode(' ' + <%=BTranslate::js('Plugin not installed')%>);
 
 							const i_warning = document.createElement('I');
 							i_warning.classList.add('fa-solid', 'fa-triangle-exclamation', 'w3-text-orange');
@@ -305,9 +305,9 @@ var oPluginListSettings = {
 						let ds = '';
 						if (column[0][0] == 4) { // enabled flag
 							if (item === '1') {
-								ds = '<%[ Enabled ]%>';
+								ds = <%=BTranslate::js('Enabled')%>;
 							} else if (item === '0') {
-								ds = '<%[ Disabled ]%>';
+								ds = <%=BTranslate::js('Disabled')%>;
 							}
 						} else if (column[0][0] == 2) { // plugin name
 							if (oPlugins.plugins.hasOwnProperty(item)) {
@@ -334,8 +334,8 @@ var oPluginListSettings = {
 	},
 	set_bulk_actions: function() {
 		this.table_toolbar = get_table_toolbar(this.table, this.actions, {
-			actions: '<%[ Select action ]%>',
-			ok: '<%[ OK ]%>'
+			actions: <%=BTranslate::js('Select action')%>,
+			ok: <%=BTranslate::js('OK')%>
 		});
 	}
 };

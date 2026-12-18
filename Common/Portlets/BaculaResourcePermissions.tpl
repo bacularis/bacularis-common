@@ -174,13 +174,13 @@ function <%=$this->ClientID%>set_preview(id, mode) {
 	}
 	if (mode == 'ro') {
 		preview.className = 'w3-text-yellow bold';
-		preview.textContent = '<%[ read only ]%>';
+		preview.textContent = <%=BTranslate::js('read only')%>;
 	} else if (mode == 'rw') {
 		preview.className = 'w3-text-success bold';
-		preview.textContent = '<%[ read write ]%>';
+		preview.textContent = <%=BTranslate::js('read write')%>;
 	} else if (mode == 'no') {
 		preview.className = 'w3-text-red bold';
-		preview.textContent = '<%[ no access ]%>';
+		preview.textContent = <%=BTranslate::js('no access')%>;
 	}
 };
 function <%=$this->ClientID%>set_mode_all(id, mode) {

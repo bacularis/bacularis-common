@@ -487,24 +487,24 @@ const oCerts = {
 
 		const img = document.createElement('I');
 		let label;
-		let msg = ' %state - <%[ valid for ]%> %time';
+		let msg = ' %state - ' + <%=BTranslate::js('valid for')%> + ' %time';
 		if (tdiff < this.validity_warning_treshold && tdiff > 0) {
 			// certificate valid for a short time - warning
 			state.classList.add('w3-text-orange');
 			img.classList.add('fa-solid', 'fa-triangle-exclamation', 'w3-text-orange');
 			label = document.createTextNode(' - ' + validity_val);
-			msg = msg.replace('%state', '<%[ Close to expire ]%>');
+			msg = msg.replace('%state', <%=BTranslate::js('Close to expire')%>);
 		} else if (tdiff <= 0) {
 			// certificate invalid - error
 			state.classList.add('w3-text-red');
 			img.classList.add('fa-solid', 'fa-circle-exclamation', 'w3-text-red');
 			label = document.createTextNode(' - ' + validity_val);
-			msg = msg.replace('%state', '<%[ Expired ]%>');
+			msg = msg.replace('%state', <%=BTranslate::js('Expired')%>);
 		} else {
 			// certificate valid for long time - OK
 			state.classList.add('w3-text-success');
 			img.classList.add('fa-solid', 'fa-check-square', 'w3-text-success');
-			msg = msg.replace('%state', '<%[ OK ]%>');
+			msg = msg.replace('%state', <%=BTranslate::js('OK')%>);
 		}
 		msg = msg.replace('%time', validity_val);
 		label = document.createTextNode(msg);
