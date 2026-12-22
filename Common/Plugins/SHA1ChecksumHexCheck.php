@@ -74,7 +74,7 @@ class SHA1ChecksumHexCheck extends BacularisCommonPluginBase implements IBacular
 	public static function check(string $operator, $current_value, $expected_value): array
 	{
 		$ret = ['result' => false, 'current' => '', 'expected' => is_scalar($expected_value) ? $expected_value : ''];
-		if (!is_string($expected_value) || $expected_value === '') {
+		if (!in_array($operator, [self::OPERATOR_EQUAL_TO, self::OPERATOR_NOT_EQUAL_TO], true)) {
 			return $ret;
 		}
 
@@ -94,7 +94,9 @@ class SHA1ChecksumHexCheck extends BacularisCommonPluginBase implements IBacular
 			return $ret;
 		}
 		$ret['current'] = $checksum;
-		$ret['expected'] = $expected_value;
+		if (!is_string($expected_value) || $expected_value === '') {
+			return $ret;
+		}
 		switch ($operator) {
 			case self::OPERATOR_EQUAL_TO: {
 				$ret['result'] = $checksum === $expected_value;

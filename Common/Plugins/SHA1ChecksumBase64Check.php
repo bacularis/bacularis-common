@@ -79,12 +79,12 @@ class SHA1ChecksumBase64Check extends BacularisCommonPluginBase implements IBacu
 		if ($operator == self::OPERATOR_EQUAL_CATALOG) {
 			if (!is_array($expected_value)) {
 				$ret['expected'] = '';
-				return $ret;
+			} else {
+				$expected = $expected_value['checksum'] ?? '';
+				$ret['expected'] = is_scalar($expected) ? $expected : '';
 			}
-			$expected = $expected_value['checksum'] ?? '';
-			$ret['expected'] = is_scalar($expected) ? $expected : '';
 		}
-		if (!is_string($ret['expected']) || $ret['expected'] === '') {
+		if (!in_array($operator, [self::OPERATOR_EQUAL_TO, self::OPERATOR_NOT_EQUAL_TO, self::OPERATOR_EQUAL_CATALOG], true)) {
 			return $ret;
 		}
 
@@ -95,47 +95,34 @@ class SHA1ChecksumBase64Check extends BacularisCommonPluginBase implements IBacu
 			return $ret;
 		}
 
+		if ($is_link) {
+			if ($operator != self::OPERATOR_EQUAL_CATALOG) {
+				return $ret;
+			}
+			$checksum = '0';
+		} else {
+			$checksum_bin = @hash_file('sha1', $current_value, true);
+			if ($checksum_bin === false) {
+				return $ret;
+			}
+			$checksum_b64 = base64_encode($checksum_bin);
+			$checksum = rtrim($checksum_b64, '=');
+		}
+		$ret['current'] = $checksum;
+		if (!is_string($ret['expected']) || $ret['expected'] === '') {
+			return $ret;
+		}
+
 		switch ($operator) {
 			case self::OPERATOR_EQUAL_TO: {
-				if ($is_link) {
-					break;
-				}
-				$checksum_bin = @hash_file('sha1', $current_value, true);
-				if ($checksum_bin === false) {
-					break;
-				}
-				$checksum_b64 = base64_encode($checksum_bin);
-				$checksum = rtrim($checksum_b64, '=');
-				$ret['current'] = $checksum;
 				$ret['result'] = $checksum === $expected_value;
 				break;
 			}
 			case self::OPERATOR_NOT_EQUAL_TO: {
-				if ($is_link) {
-					break;
-				}
-				$checksum_bin = @hash_file('sha1', $current_value, true);
-				if ($checksum_bin === false) {
-					break;
-				}
-				$checksum_b64 = base64_encode($checksum_bin);
-				$checksum = rtrim($checksum_b64, '=');
-				$ret['current'] = $checksum;
 				$ret['result'] = $checksum !== $expected_value;
 				break;
 			}
 			case self::OPERATOR_EQUAL_CATALOG: {
-				if ($is_link) {
-					$checksum = '0';
-				} else {
-					$checksum_bin = @hash_file('sha1', $current_value, true);
-					if ($checksum_bin === false) {
-						break;
-					}
-					$checksum_b64 = base64_encode($checksum_bin);
-					$checksum = rtrim($checksum_b64, '=');
-				}
-				$ret['current'] = $checksum;
 				$ret['result'] = $checksum === $ret['expected'];
 				break;
 			}

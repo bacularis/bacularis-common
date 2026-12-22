@@ -85,14 +85,16 @@ class FileSizeCheck extends BacularisCommonPluginBase implements IBacularisVerif
 	{
 		$ret = ['result' => false, 'current' => '', 'expected' => $expected_value];
 		if ($operator == self::OPERATOR_EQUAL_CATALOG) {
-			if (!is_array($expected_value) || !isset($expected_value['lstat']) || !is_array($expected_value['lstat'])) {
+			if (is_array($expected_value) && isset($expected_value['lstat']) && is_array($expected_value['lstat'])) {
+				$ret['expected'] = $expected_value['lstat']['size'] ?? '';
+			} else {
 				$ret['expected'] = '';
-				return $ret;
 			}
-			$ret['expected'] = $expected_value['lstat']['size'] ?? '';
 		}
-		if (!is_numeric($ret['expected'])) {
-			$ret['expected'] = is_scalar($ret['expected']) ? $ret['expected'] : '';
+		if (!is_scalar($ret['expected'])) {
+			$ret['expected'] = '';
+		}
+		if (!in_array($operator, [self::OPERATOR_LESS_THAN, self::OPERATOR_LESS_THAN_OR_EQUAL_TO, self::OPERATOR_EQUAL_TO, self::OPERATOR_NOT_EQUAL_TO, self::OPERATOR_GREATER_THAN, self::OPERATOR_GREATER_THAN_OR_EQUAL_TO, self::OPERATOR_EQUAL_CATALOG], true)) {
 			return $ret;
 		}
 		if (!file_exists($current_value) && !is_link($current_value)) {
@@ -104,6 +106,9 @@ class FileSizeCheck extends BacularisCommonPluginBase implements IBacularisVerif
 		}
 		$size = $stat['size'];
 		$ret['current'] = $size;
+		if (!is_numeric($ret['expected'])) {
+			return $ret;
+		}
 		switch ($operator) {
 			case self::OPERATOR_LESS_THAN: {
 				$ret['result'] = $size < $expected_value;
