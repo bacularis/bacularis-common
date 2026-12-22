@@ -73,7 +73,10 @@ class SHA256ChecksumHexCheck extends BacularisCommonPluginBase implements IBacul
 	 */
 	public static function check(string $operator, $current_value, $expected_value): array
 	{
-		$ret = ['result' => false, 'current' => '', 'expected' => $expected_value];
+		$ret = ['result' => false, 'current' => '', 'expected' => is_scalar($expected_value) ? $expected_value : ''];
+		if (!is_string($expected_value) || $expected_value === '') {
+			return $ret;
+		}
 
 		$is_link = is_link($current_value);
 		$is_dir = is_dir($current_value);
@@ -86,16 +89,19 @@ class SHA256ChecksumHexCheck extends BacularisCommonPluginBase implements IBacul
 			return $ret;
 		}
 
-		$checksum = hash_file('sha256', $current_value);
+		$checksum = @hash_file('sha256', $current_value);
+		if ($checksum === false) {
+			return $ret;
+		}
 		$ret['current'] = $checksum;
 		$ret['expected'] = $expected_value;
 		switch ($operator) {
 			case self::OPERATOR_EQUAL_TO: {
-				$ret['result'] = $checksum == $expected_value;
+				$ret['result'] = $checksum === $expected_value;
 				break;
 			}
 			case self::OPERATOR_NOT_EQUAL_TO: {
-				$ret['result'] = $checksum != $expected_value;
+				$ret['result'] = $checksum !== $expected_value;
 				break;
 			}
 		}

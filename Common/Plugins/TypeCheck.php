@@ -89,10 +89,17 @@ class TypeCheck extends BacularisCommonPluginBase implements IBacularisVerificat
 		$ret = [
 			'result' => false,
 			'current' => $current_type,
-			'expected' => $expected
+			'expected' => is_scalar($expected) ? $expected : ''
 		];
 
-		if ($current_type === '' || $expected === '') {
+		if (!in_array($expected, [self::TYPE_DIRECTORY, self::TYPE_FILE, self::TYPE_SYMBOLIC_LINK], true)) {
+			if ($operator == self::OPERATOR_EQUAL_CATALOG && is_array($expected_value) && isset($expected_value['lstat']) && is_array($expected_value['lstat'])) {
+				$mode = $expected_value['lstat']['mode'] ?? '';
+				$ret['expected'] = is_scalar($mode) ? $mode : '';
+			}
+			return $ret;
+		}
+		if ($current_type === '') {
 			return $ret;
 		}
 
@@ -138,7 +145,7 @@ class TypeCheck extends BacularisCommonPluginBase implements IBacularisVerificat
 	private static function getCatalogType($expected_value): string
 	{
 		$type = '';
-		if (!isset($expected_value['lstat']['mode'])) {
+		if (!is_array($expected_value) || !isset($expected_value['lstat']) || !is_array($expected_value['lstat']) || !isset($expected_value['lstat']['mode']) || !is_string($expected_value['lstat']['mode'])) {
 			return $type;
 		}
 

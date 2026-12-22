@@ -75,9 +75,17 @@ class SHA1ChecksumBase64Check extends BacularisCommonPluginBase implements IBacu
 	 */
 	public static function check(string $operator, $current_value, $expected_value): array
 	{
-		$ret = ['result' => false, 'current' => '', 'expected' => $expected_value];
+		$ret = ['result' => false, 'current' => '', 'expected' => is_scalar($expected_value) ? $expected_value : ''];
 		if ($operator == self::OPERATOR_EQUAL_CATALOG) {
-			$ret['expected'] = $expected_value['checksum'] ?? '';
+			if (!is_array($expected_value)) {
+				$ret['expected'] = '';
+				return $ret;
+			}
+			$expected = $expected_value['checksum'] ?? '';
+			$ret['expected'] = is_scalar($expected) ? $expected : '';
+		}
+		if (!is_string($ret['expected']) || $ret['expected'] === '') {
+			return $ret;
 		}
 
 		$is_link = is_link($current_value);
@@ -92,34 +100,43 @@ class SHA1ChecksumBase64Check extends BacularisCommonPluginBase implements IBacu
 				if ($is_link) {
 					break;
 				}
-				$checksum_bin = hash_file('sha1', $current_value, true);
+				$checksum_bin = @hash_file('sha1', $current_value, true);
+				if ($checksum_bin === false) {
+					break;
+				}
 				$checksum_b64 = base64_encode($checksum_bin);
 				$checksum = rtrim($checksum_b64, '=');
 				$ret['current'] = $checksum;
-				$ret['result'] = $checksum == $expected_value;
+				$ret['result'] = $checksum === $expected_value;
 				break;
 			}
 			case self::OPERATOR_NOT_EQUAL_TO: {
 				if ($is_link) {
 					break;
 				}
-				$checksum_bin = hash_file('sha1', $current_value, true);
+				$checksum_bin = @hash_file('sha1', $current_value, true);
+				if ($checksum_bin === false) {
+					break;
+				}
 				$checksum_b64 = base64_encode($checksum_bin);
 				$checksum = rtrim($checksum_b64, '=');
 				$ret['current'] = $checksum;
-				$ret['result'] = $checksum != $expected_value;
+				$ret['result'] = $checksum !== $expected_value;
 				break;
 			}
 			case self::OPERATOR_EQUAL_CATALOG: {
 				if ($is_link) {
 					$checksum = '0';
 				} else {
-					$checksum_bin = hash_file('sha1', $current_value, true);
+					$checksum_bin = @hash_file('sha1', $current_value, true);
+					if ($checksum_bin === false) {
+						break;
+					}
 					$checksum_b64 = base64_encode($checksum_bin);
 					$checksum = rtrim($checksum_b64, '=');
 				}
 				$ret['current'] = $checksum;
-				$ret['result'] = $checksum == $expected_value['checksum'];
+				$ret['result'] = $checksum === $ret['expected'];
 				break;
 			}
 		}

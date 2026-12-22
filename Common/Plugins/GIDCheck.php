@@ -85,7 +85,7 @@ class GIDCheck extends BacularisCommonPluginBase implements IBacularisVerificati
 		$ret = [
 			'result' => false,
 			'current' => $current_gid,
-			'expected' => $expected
+			'expected' => is_scalar($expected) ? $expected : ''
 		];
 
 		if ($current_gid === '' || !is_numeric($expected)) {
@@ -134,6 +134,9 @@ class GIDCheck extends BacularisCommonPluginBase implements IBacularisVerificati
 	 */
 	private static function getCatalogValue($expected_value, string $key)
 	{
+		if (!is_array($expected_value) || !isset($expected_value['lstat']) || !is_array($expected_value['lstat'])) {
+			return '';
+		}
 		return $expected_value['lstat'][$key] ?? '';
 	}
 

@@ -73,13 +73,17 @@ class FileExistsCheck extends BacularisCommonPluginBase implements IBacularisVer
 	 */
 	public static function check(string $operator, $current_value, $expected_value): array
 	{
-		$expected = $expected_value == 'true';
 		$value = file_exists($current_value) || is_link($current_value);
 		$ret = [
 			'result' => false,
 			'current' => $value ? 'true' : 'false',
 			'expected' => $expected_value
 		];
+		if (!in_array($expected_value, [true, false, 1, 0, '1', '0', 'true', 'false'], true)) {
+			$ret['expected'] = is_scalar($expected_value) ? $expected_value : '';
+			return $ret;
+		}
+		$expected = in_array($expected_value, [true, 1, '1', 'true'], true);
 		switch ($operator) {
 			case self::OPERATOR_EQUAL_TO: {
 				$ret['result'] = $value == $expected;

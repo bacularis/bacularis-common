@@ -73,7 +73,10 @@ class MD5ChecksumHexCheck extends BacularisCommonPluginBase implements IBaculari
 	 */
 	public static function check(string $operator, $current_value, $expected_value): array
 	{
-		$ret = ['result' => false, 'current' => '', 'expected' => $expected_value];
+		$ret = ['result' => false, 'current' => '', 'expected' => is_scalar($expected_value) ? $expected_value : ''];
+		if (!is_string($expected_value) || $expected_value === '') {
+			return $ret;
+		}
 
 		$is_link = is_link($current_value);
 		$is_dir = is_dir($current_value);
@@ -86,16 +89,19 @@ class MD5ChecksumHexCheck extends BacularisCommonPluginBase implements IBaculari
 			return $ret;
 		}
 
-		$checksum = md5_file($current_value);
+		$checksum = @md5_file($current_value);
+		if ($checksum === false) {
+			return $ret;
+		}
 		$ret['current'] = $checksum;
 		$ret['expected'] = $expected_value;
 		switch ($operator) {
 			case self::OPERATOR_EQUAL_TO: {
-				$ret['result'] = $checksum == $expected_value;
+				$ret['result'] = $checksum === $expected_value;
 				break;
 			}
 			case self::OPERATOR_NOT_EQUAL_TO: {
-				$ret['result'] = $checksum != $expected_value;
+				$ret['result'] = $checksum !== $expected_value;
 				break;
 			}
 		}

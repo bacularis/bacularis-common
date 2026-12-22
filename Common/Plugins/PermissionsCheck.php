@@ -82,7 +82,7 @@ class PermissionsCheck extends BacularisCommonPluginBase implements IBacularisVe
 		if ($operator == self::OPERATOR_EQUAL_CATALOG) {
 			$expected = self::getCatalogPermissions($expected_value);
 		} else {
-			$expected = self::normalizePermissions($expected_value);
+			$expected = is_string($expected_value) ? self::normalizePermissions($expected_value) : '';
 		}
 
 		$ret = [
@@ -91,7 +91,16 @@ class PermissionsCheck extends BacularisCommonPluginBase implements IBacularisVe
 			'expected' => $expected
 		];
 
-		if ($current_permissions === '' || $expected === '') {
+		if (!preg_match('/^[r-][w-][xsS-][r-][w-][xsS-][r-][w-][xtT-]$/', $expected)) {
+			if ($operator == self::OPERATOR_EQUAL_CATALOG && is_array($expected_value) && isset($expected_value['lstat']) && is_array($expected_value['lstat'])) {
+				$mode = $expected_value['lstat']['mode'] ?? '';
+				$ret['expected'] = is_scalar($mode) ? $mode : '';
+			} else {
+				$ret['expected'] = is_scalar($expected_value) ? $expected_value : '';
+			}
+			return $ret;
+		}
+		if ($current_permissions === '') {
 			return $ret;
 		}
 
@@ -137,7 +146,7 @@ class PermissionsCheck extends BacularisCommonPluginBase implements IBacularisVe
 	private static function getCatalogPermissions($expected_value): string
 	{
 		$permissions = '';
-		if (isset($expected_value['lstat']['mode'])) {
+		if (is_array($expected_value) && isset($expected_value['lstat']) && is_array($expected_value['lstat']) && isset($expected_value['lstat']['mode']) && is_string($expected_value['lstat']['mode'])) {
 			$permissions = substr($expected_value['lstat']['mode'], 1);
 		}
 		return $permissions;
