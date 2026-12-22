@@ -87,6 +87,9 @@ class FileSizeCheck extends BacularisCommonPluginBase implements IBacularisVerif
 		if ($operator == self::OPERATOR_EQUAL_CATALOG) {
 			$ret['expected'] = $expected_value['lstat']['size'] ?? '';
 		}
+		if (!is_numeric($ret['expected'])) {
+			return $ret;
+		}
 		if (!file_exists($current_value) && !is_link($current_value)) {
 			return $ret;
 		}
@@ -114,7 +117,7 @@ class FileSizeCheck extends BacularisCommonPluginBase implements IBacularisVerif
 				break;
 			}
 			case self::OPERATOR_EQUAL_CATALOG: {
-				$ret['result'] = $size == $expected_value['lstat']['size'];
+				$ret['result'] = $size == $ret['expected'];
 				break;
 			}
 			case self::OPERATOR_GREATER_THAN: {

@@ -88,7 +88,7 @@ class MTIMECheck extends BacularisCommonPluginBase implements IBacularisVerifica
 			'expected' => $expected
 		];
 
-		if ($current_mtime === '' || $expected === '') {
+		if ($current_mtime === '' || !is_numeric($expected)) {
 			return $ret;
 		}
 

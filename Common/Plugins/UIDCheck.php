@@ -88,7 +88,7 @@ class UIDCheck extends BacularisCommonPluginBase implements IBacularisVerificati
 			'expected' => $expected
 		];
 
-		if ($current_uid === '' || $expected === '') {
+		if ($current_uid === '' || !is_numeric($expected)) {
 			return $ret;
 		}
 

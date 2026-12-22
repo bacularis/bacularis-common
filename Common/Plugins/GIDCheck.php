@@ -88,7 +88,7 @@ class GIDCheck extends BacularisCommonPluginBase implements IBacularisVerificati
 			'expected' => $expected
 		];
 
-		if ($current_gid === '' || $expected === '') {
+		if ($current_gid === '' || !is_numeric($expected)) {
 			return $ret;
 		}
 
